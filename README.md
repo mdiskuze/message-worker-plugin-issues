@@ -386,7 +386,7 @@ Right-click a template for:
 
 ### Overview
 
-The **Topics** tab provides real-time topic subscription management for Artemis connections. Topics are auto-discovered via Jolokia (MULTICAST addresses) and displayed under each connection in the tree. ActiveMQ Classic 5.x also supports topic discovery, publishing, and topic create/delete via Jolokia.
+The **Topics** tab provides real-time topic subscription management for Artemis and ActiveMQ Classic 5.x connections. Topics are auto-discovered via Jolokia (MULTICAST addresses) and displayed under each connection in the tree. On ActiveMQ Classic, topic discovery, create/delete and the removal of a durable subscription from the broker need Jolokia.
 
 ### Subscribing to a Topic
 
@@ -692,8 +692,11 @@ Supported on IBM MQ and Apache Artemis. (On ActiveMQ Classic, single-message del
 ### Drag & Drop
 
 Drag messages from table to queue in tree:
-- Moves messages to target queue
+- Moves messages to target queue, right after the drop
 - Visual feedback during drag
+- To move several messages, select them first and drag any of them
+
+Supported on IBM MQ and Apache Artemis, between queues of the same connection.
 
 ---
 
@@ -788,7 +791,7 @@ The plugin stores all sensitive values exclusively in the IDE's credential store
 
 The plugin's settings file holds only non-sensitive metadata: connection name, host, port, channel, queue manager, paths to keystore/truststore files, cipher suite. The settings file never contains your passwords.
 
-**One-time migration:** if you used an older version that may have left plaintext credentials in the settings file, the first launch of 1.4.0 moves any plaintext value into the credential store and rewrites the settings file without them. No action needed on your side.
+**One-time migration:** if you used an older version that may have left plaintext credentials in the settings file, the first launch moves any plaintext value into the credential store and the IDE then writes the settings file without them. Version 1.6.2 still left the passwords in the old file until the connections were edited. No action needed on your side.
 
 **Recommendation for sensitive environments:** the default credential-store backend on Linux is a file inside your IntelliJ config directory. For better protection, switch to the OS keyring under **Settings → Appearance & Behavior → System Settings → Passwords → "In native keychain"**:
 
@@ -900,6 +903,15 @@ Color-code with labels to avoid mistakes!
 - ⚠️ Deletes all history!
 
 ---
+
+## What's New in v1.6.3
+
+- **Fixed (ActiveMQ Classic)**: Purge empties only the queue of exactly the chosen name. Before, it could empty another one whose name started the same, for example `orders.reply` instead of `orders`.
+- **Fixed**: durable subscriptions are resumed when you subscribe again under the same name after an IDE restart, and subscribing, stopping and removing do not freeze the IDE.
+- **Fixed (Artemis)**: browsing a long queue shows all of it, it could stop at a part without a way to load the rest.
+- **Fixed (Artemis)**: copies of binary messages keep their bytes, sent messages keep their reply-to queue and group.
+- **New**: drag messages onto another queue of the connection to move them (Artemis, IBM MQ).
+- **New**: subscribe to topics on ActiveMQ Classic, also with a selector or as a durable subscription.
 
 ## What's New in v1.6.1
 
