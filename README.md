@@ -2,6 +2,24 @@
 
 Welcome to the Message Worker Plugin (called JMS Worker before version 1.5.0)! This guide will help you get the most out of managing your JMS message queues and Apache Kafka topics directly from IntelliJ IDEA.
 
+> **New: Message Worker is also a standalone application for Linux and Windows, no IDE needed.** See [Standalone Applications](#standalone-applications).
+
+## Standalone Applications
+
+The functions of the plugin are also in an application of its own for each system. It runs without an installation, without Java and without an IDE. Download it from the newest release that has files for your system: **[Releases](https://github.com/mdiskuze/message-worker-plugin-issues/releases)**.
+
+| System | File | Start |
+|--------|------|-------|
+| Linux (x86_64) | `MessageWorker-<version>-x86_64.AppImage` | Allow running it as a program in its properties (or `chmod +x`), then double-click |
+| Linux (x86_64), when the AppImage does not start | `message-worker-<version>-linux-x86_64.tar.gz` | Extract, run `message-worker` |
+| Windows (x64) | `message-worker-<version>-windows-x64.zip` | Extract, run `Message Worker.exe`. Windows may warn that the publisher is unknown, because the application is not signed |
+
+**Windows:** tested on Windows 11. It is built also for Windows 10 from version 1809 on, but nobody has tried it there yet, please report how it went. Only 64-bit Windows on Intel and AMD processors, 32-bit systems are not supported. The application follows the light and dark mode of Windows.
+
+**Large messages on Windows:** the preview shows at most the first million characters, and 200,000 of a single line. It says so, and *Copy body* takes all of them. In the send window a single line of a million characters opens after about 10 seconds.
+
+The application can take over the connections, settings, history and templates of the plugin. On Windows the passwords have to be entered again. The plugin and the application keep their data apart, so both can be used side by side.
+
 ## Table of Contents
 1. [Installation & Setup](#installation--setup)
 2. [Quick Start](#quick-start)
@@ -298,7 +316,7 @@ Expand **Message Headers** section:
 For IBM MQ on AS/400 that requires HEX correlation IDs:
 1. Enter correlation ID as ASCII (e.g., `ORDER123`)
 2. Check **"Convert ASCII to HEX"**
-3. Plugin converts to HEX before sending (e.g., `4F524445523132333`)
+3. Plugin converts to HEX before sending (e.g., `4f52444552313233`)
 
 ### Extended Options
 
@@ -361,15 +379,19 @@ Template bodies support built-in and custom variables:
 
 | Variable | Value |
 |----------|-------|
-| `{{uuid}}` | Random UUID generated at send time |
-| `{{timestamp}}` | Current ISO-8601 timestamp |
-| `{{myVar}}` | Custom variable - prompted at send time |
+| `${uuid}` | Random UUID generated at send time |
+| `${timestamp}` | Current time in milliseconds since 1970 |
+| `${now}` | Current time as ISO-8601 |
+| `${date}`, `${time}` | Current date or time |
+| `${user}`, `${project}`, `${connection}`, `${destination}` | Name of the user, the project, the connection and the queue or topic |
+| `${env:NAME}` | Environment variable `NAME` |
+| `${myVar}` | Custom variable - prompted at send time |
 
 Example body:
 ```json
-{"orderId": "{{uuid}}", "createdAt": "{{timestamp}}", "customerId": "{{customerId}}"}
+{"orderId": "${uuid}", "createdAt": "${now}", "customerId": "${customerId}"}
 ```
-Custom variables (`{{customerId}}` in the example) are collected in the Variables dialog before sending.
+Custom variables (`${customerId}` in the example) are collected in the Variables dialog before sending.
 
 ### Managing Templates
 
@@ -730,7 +752,7 @@ Use descriptive labels:
 ### Message Templates
 
 Use the **Templates** tab for messages you send repeatedly:
-- Save with variable placeholders (`{{uuid}}`, `{{timestamp}}`, custom vars) to get fresh values on every send
+- Save with variable placeholders (`${uuid}`, `${timestamp}`, custom vars) to get fresh values on every send
 - Leave connection/destination unbound for payloads you use across environments - the target dialog asks for them at send time
 - Mark frequently used templates as Favorites so they stay at the top of the list
 
@@ -780,6 +802,10 @@ setmqaut -m <QM> -t queue -n 'YOUR.PREFIX.**' -p <user> +dsp
 ```
 
 The plugin falls back to a per-queue lookup for queues missing from the batched response, which works with just `+inq` but is one round-trip per queue - slower for big queue lists.
+
+### Connections Without Encryption
+
+Connections to Artemis, ActiveMQ Classic and their Jolokia management are not encrypted. The user name, the password and the messages can be read on the way, so use them in a network you trust or through a VPN or an SSH tunnel. IBM MQ is encrypted when mTLS is set up, Kafka with the protocols SSL and SASL_SSL, a Schema Registry with an `https` address.
 
 ### How Credentials Are Stored
 
@@ -904,6 +930,16 @@ Color-code with labels to avoid mistakes!
 
 ---
 
+## What's New in v1.6.4
+
+- **Fixed (Artemis)**: a message that the broker refused (full address, full disk, no permission) was reported as sent and was lost. Send shows the reason now.
+- **Fixed (IBM MQ)**: a message moved to a queue that refuses it stays in the source queue.
+- **Fixed**: Purge, Delete and Move always use the queue the list shows, and a connection changed or deleted in Settings is disconnected.
+- **Fixed**: the JSON and XML buttons change only the layout, Send Similar is offered only for bodies that can be sent back unchanged, and renaming a connection keeps its passwords.
+- **Fixed**: a history or template database that cannot be read is reported, it looked empty before.
+- **Security**: Java objects in messages are not opened, and texts from a broker are never shown as HTML.
+- **New**: [standalone applications](#standalone-applications) for Linux and Windows.
+
 ## What's New in v1.6.3
 
 - **Fixed (ActiveMQ Classic)**: Purge empties only the queue of exactly the chosen name. Before, it could empty another one whose name started the same, for example `orders.reply` instead of `orders`.
@@ -978,7 +1014,7 @@ Color-code with labels to avoid mistakes!
 
 ## What's New in v1.2.0 / v1.2.1
 
-- **Message Templates**: Save, reuse, and parameterize frequently sent messages. Templates support variable substitution (`{{uuid}}`, `{{timestamp}}`, custom variables), connection/destination binding, and favorites. See the [Message Templates](#message-templates) section.
+- **Message Templates**: Save, reuse, and parameterize frequently sent messages. Templates support variable substitution (`${uuid}`, `${timestamp}`, custom variables), connection/destination binding, and favorites. See the [Message Templates](#message-templates) section.
 - **Template target dialog**: Using a template without a bound connection or destination opens a lightweight dialog that asks only for the missing values at send time.
 - **Fixed**: Sending to a sorted paginated queue no longer resets the loaded range or makes new messages disappear.
 - **Fixed**: Newly sent messages keep a valid Message ID in the browser via broker send receipts.
