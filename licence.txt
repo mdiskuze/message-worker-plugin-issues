@@ -1,12 +1,12 @@
-END USER LICENSE AGREEMENT FOR JMS WORKER PLUGIN
+END USER LICENSE AGREEMENT FOR MESSAGE WORKER
 
-Last updated: February 6, 2025
+Last updated: January 1, 2027
 
 IMPORTANT: PLEASE READ THIS LICENSE AGREEMENT CAREFULLY BEFORE USING THIS SOFTWARE.
 
 1. DEFINITIONS
 
-"Software" means the JMS Worker Plugin for JetBrains IDEs, including all associated files, documentation, and updates.
+"Software" means Message Worker (formerly JMS Worker), that is the plugin for JetBrains IDEs and the standalone applications for Linux and Windows, including all associated files, documentation, and updates.
 
 "Licensor" means MIRA.
 
@@ -54,7 +54,11 @@ This Agreement shall be governed by and construed in accordance with the laws of
 
 This Agreement constitutes the entire agreement between You and Licensor concerning the Software and supersedes all prior or contemporaneous oral or written communications, proposals, and representations with respect to the Software.
 
-10. CONTACT INFORMATION
+10. THIRD-PARTY COMPONENTS
+
+The Software contains components of third parties. They are licensed under their own terms, which take precedence over this Agreement for those components, and nothing in this Agreement limits the rights those terms give You. The packages of the standalone applications list the components in the file THIRD-PARTY.txt.
+
+11. CONTACT INFORMATION
 
 For questions regarding this license, please contact:
 
@@ -63,4 +67,4 @@ Email: mdiskuze@gmail.com
 
 By downloading, installing, or using the Software, You acknowledge that You have read this Agreement, understand it, and agree to be bound by its terms and conditions.
 
-Copyright (c) 2025 MIRA. All rights reserved.
+Copyright (c) 2025-2027 MIRA. All rights reserved.
